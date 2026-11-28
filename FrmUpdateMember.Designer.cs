@@ -1,4 +1,4 @@
-﻿namespace BarandinoClubRegistration
+namespace BarandinoClubRegistration
 {
     partial class FrmUpdateMember
     {
@@ -194,6 +194,7 @@
             cmbStudentId.Name = "cmbStudentId";
             cmbStudentId.Size = new Size(353, 31);
             cmbStudentId.TabIndex = 16;
+            cmbStudentId.SelectedIndexChanged += cmbStudentId_SelectedIndexChanged;
             // 
             // cmbProgram
             // 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -56,8 +56,12 @@ namespace BarandinoClubRegistration
                     txtFirstName.Text = clubRegistrationQuery._FirstName;
                     txtMiddleName.Text = clubRegistrationQuery._MiddleName;
                     txtAge.Text = clubRegistrationQuery._Age.ToString();
-                    cmbGender.SelectedItem = clubRegistrationQuery._Gender;
-                    cmbProgram.SelectedItem = clubRegistrationQuery._Program;
+                    cmbGender.SelectedIndex = cmbGender.FindStringExact(clubRegistrationQuery._Gender);
+                    cmbProgram.SelectedIndex = cmbProgram.FindStringExact(clubRegistrationQuery._Program);
+                }
+                else
+                {
+                    MessageBox.Show("Member not found.", "Not Found", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
             catch (Exception ex)
@@ -67,7 +71,7 @@ namespace BarandinoClubRegistration
         }
 
         private void btnConfirm_Click(object sender, EventArgs e)
-        { //error trapping
+        { 
             try
             {
                 if (cmbStudentId.SelectedIndex == -1)

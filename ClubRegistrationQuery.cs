@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using System.Data.SqlClient;
 using System.Windows.Forms;
 
@@ -21,7 +21,7 @@ namespace BarandinoClubRegistration
 
         public ClubRegistrationQuery()
         {
-            const string ConnectionString = "Server=ANNEX-PC00;Database=ClubDBForAll;User Id=santiago.420901;Password=123456;TrustServerCertificate=True;";
+            const string ConnectionString = "Server=ANNEX-PC00;Database= Barandino_ClubRegistration;User Id=barandino.415784;Password=123456;TrustServerCertificate=True;";
             sqlConnect = new SqlConnection(ConnectionString);
             dataTable = new DataTable();
             bindingSource = new BindingSource();
@@ -60,24 +60,33 @@ namespace BarandinoClubRegistration
 
         public bool GetMember(long StudentID)
         {
-            sqlCommand = new SqlCommand("SELECT FirstName, MiddleName, LastName, Age, Gender, Program FROM ClubMembers WHERE StudentId = @StudentID", sqlConnect);
-            sqlCommand.Parameters.Add("@StudentID", SqlDbType.BigInt).Value = StudentID;
-
-            sqlConnect.Open();
-            sqlReader = sqlCommand.ExecuteReader();
-            if (sqlReader.Read())
+            bool found = false;
+            try
             {
-                _FirstName = sqlReader.GetString(0);
-                _MiddleName = sqlReader.GetString(1);
-                _LastName = sqlReader.GetString(2);
-                _Age = sqlReader.GetInt32(3);
-                _Gender = sqlReader.GetString(4);
-                _Program = sqlReader.GetString(5);
-            }
-            sqlReader.Close();
-            sqlConnect.Close();
+                sqlCommand = new SqlCommand("SELECT FirstName, MiddleName, LastName, Age, Gender, Program FROM ClubMembers WHERE StudentId = @StudentID", sqlConnect);
+                sqlCommand.Parameters.Add("@StudentID", SqlDbType.BigInt).Value = StudentID;
 
-            return true;
+                sqlConnect.Open();
+                using (sqlReader = sqlCommand.ExecuteReader())
+                {
+                    if (sqlReader.Read())
+                    {
+                        _FirstName  = sqlReader.IsDBNull(0) ? "" : sqlReader.GetString(0).Trim();
+                        _MiddleName = sqlReader.IsDBNull(1) ? "" : sqlReader.GetString(1).Trim();
+                        _LastName   = sqlReader.IsDBNull(2) ? "" : sqlReader.GetString(2).Trim();
+                        _Age        = sqlReader.IsDBNull(3) ? 0  : sqlReader.GetInt32(3);
+                        _Gender     = sqlReader.IsDBNull(4) ? "" : sqlReader.GetString(4).Trim();
+                        _Program    = sqlReader.IsDBNull(5) ? "" : sqlReader.GetString(5).Trim();
+                        found = true;
+                    }
+                }
+            }
+            finally
+            {
+                if (sqlConnect.State == ConnectionState.Open)
+                    sqlConnect.Close();
+            }
+            return found;
         }
 
         public bool UpdateStudent(long StudentID, string FirstName, string MiddleName, string LastName, int Age, string Gender, string Program)
